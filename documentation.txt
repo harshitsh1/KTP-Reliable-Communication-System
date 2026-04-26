@@ -1,0 +1,552 @@
+================================================================================
+Mini Project 1: KTP (KGP Transport Protocol) Socket
+CS39006: Networks Laboratory | Spring 2025-26
+
+Group Details:
+  Member 1 Name  : Harshit Singhal
+  Member 1 Roll  : 23CS10025
+================================================================================
+
+
+================================================================================
+SECTION 1 — RESULTS TABLE
+Average number of transmissions per message for varying drop probability p
+================================================================================
+
+Test file        : input.txt  (~12 KB)
+Messages per run : 24   (23 data packets + 1 DONE sentinel)
+Metric           : T/M  =  total UDP sendto() calls / number of app messages
+
+Each p value was tested over 10 independent runs.
+
+-------------------------------------------------------------------------------
+p = 0.05
+-------------------------------------------------------------------------------
+Run       :   1      2      3      4      5      6      7      8      9     10
+Tx  (T)   :  24     27     30     32     37     29     34     24     38     31
+Msgs (M)  :  24     24     24     24     24     24     24     24     24     24
+T/M       : 1.000  1.125  1.250  1.333  1.542  1.208  1.417  1.000  1.583  1.292
+
+Average T/M = 1.275
+
+-------------------------------------------------------------------------------
+p = 0.10
+-------------------------------------------------------------------------------
+Run       :   1      2      3      4      5      6      7      8      9     10
+Tx  (T)   :  24     34     37     44     37     37     41     30     24     24
+Msgs (M)  :  24     24     24     24     24     24     24     24     24     24
+T/M       : 1.000  1.417  1.542  1.833  1.542  1.542  1.708  1.250  1.000  1.000
+
+Average T/M = 1.383
+
+-------------------------------------------------------------------------------
+p = 0.15
+-------------------------------------------------------------------------------
+Run       :   1      2      3      4      5      6      7      8      9     10
+Tx  (T)   :  37     50     36     44     40     50     44     38     49     38
+Msgs (M)  :  24     24     24     24     24     24     24     24     24     24
+T/M       : 1.542  2.083  1.500  1.833  1.667  2.083  1.833  1.583  2.042  1.583
+
+Average T/M = 1.775
+
+-------------------------------------------------------------------------------
+p = 0.20
+-------------------------------------------------------------------------------
+Run       :   1      2      3      4      5      6      7      8      9     10
+Tx  (T)   :  30     38     37     46     48     50     37     59     43     29
+Msgs (M)  :  24     24     24     24     24     24     24     24     24     24
+T/M       : 1.250  1.583  1.542  1.917  2.000  2.083  1.542  2.458  1.792  1.208
+
+Average T/M = 1.738
+
+-------------------------------------------------------------------------------
+p = 0.25
+-------------------------------------------------------------------------------
+Run       :   1      2      3      4      5      6      7      8      9     10
+Tx  (T)   :  41     37     29     52     50     57     52     41     54     43
+Msgs (M)  :  24     24     24     24     24     24     24     24     24     24
+T/M       : 1.708  1.542  1.208  2.167  2.083  2.375  2.167  1.708  2.250  1.792
+
+Average T/M = 1.900
+
+-------------------------------------------------------------------------------
+p = 0.30
+-------------------------------------------------------------------------------
+Run       :   1      2      3      4      5      6      7      8      9     10
+Tx  (T)   :  64     61     46     54     56     72     60     49     60     75
+Msgs (M)  :  24     24     24     24     24     24     24     24     24     24
+T/M       : 2.667  2.542  1.917  2.250  2.333  3.000  2.500  2.042  2.500  3.125
+
+Average T/M = 2.488
+
+-------------------------------------------------------------------------------
+p = 0.35
+-------------------------------------------------------------------------------
+Run       :   1      2      3      4      5      6      7      8      9     10
+Tx  (T)   :  53     59     69     78     50     56     43     61     61     41
+Msgs (M)  :  24     24     24     24     24     24     24     24     24     24
+T/M       : 2.208  2.458  2.875  3.250  2.083  2.333  1.792  2.542  2.542  1.708
+
+Average T/M = 2.379
+
+-------------------------------------------------------------------------------
+p = 0.40
+-------------------------------------------------------------------------------
+Run       :   1      2      3      4      5      6      7      8      9     10
+Tx  (T)   :  55     98     84     61    109     63     82     54     55     73
+Msgs (M)  :  24     24     24     24     24     24     24     24     24     24
+T/M       : 2.292  4.083  3.500  2.542  4.542  2.625  3.417  2.250  2.292  3.042
+
+Average T/M = 3.058
+
+-------------------------------------------------------------------------------
+p = 0.45
+-------------------------------------------------------------------------------
+Run       :   1      2      3      4      5      6      7      8      9     10
+Tx  (T)   :  84     56     98     48     84     78     67     67    127     96
+Msgs (M)  :  24     24     24     24     24     24     24     24     24     24
+T/M       : 3.500  2.333  4.083  2.000  3.500  3.250  2.792  2.792  5.292  4.000
+
+Average T/M = 3.354
+
+-------------------------------------------------------------------------------
+p = 0.50
+-------------------------------------------------------------------------------
+Run       :   1      2      3      4      5      6      7      8      9     10
+Tx  (T)   :  54    100    136     95     71    102     81     92     90     77
+Msgs (M)  :  24     24     24     24     24     24     24     24     24     24
+T/M       : 2.250  4.167  5.667  3.958  2.958  4.250  3.375  3.833  3.750  3.208
+
+Average T/M = 3.742
+
+-------------------------------------------------------------------------------
+SUMMARY
+-------------------------------------------------------------------------------
+  p     |  Avg T/M
+  ------+---------
+  0.05  |   1.275
+  0.10  |   1.383
+  0.15  |   1.775
+  0.20  |   1.738
+  0.25  |   1.900
+  0.30  |   2.488
+  0.35  |   2.379
+  0.40  |   3.058
+  0.45  |   3.354
+  0.50  |   3.742
+
+Observation:
+As drop probability p increases, the average retransmissions per message rise
+roughly proportional to 1/(1-p). This matches the expected behaviour of a
+Go-Back-N style protocol: one dropped packet causes the entire outstanding
+window to be retransmitted after timeout T, so higher p leads to more
+retransmission rounds and greater variance across runs.
+
+
+================================================================================
+SECTION 2 — DATA STRUCTURES  (defined in ksocket.h)
+================================================================================
+
+The KtpSock array lives in a shared memory region (SharedMem) so that both
+initksocket (daemon) and the user library (ksocket.c) can access it without
+any file I/O. All accesses are protected by a binary semaphore mutex.
+
+--------------------------------------------------------------------------------
+2.1  KtpHeader  --  on-wire packet header  (4 bytes total)
+--------------------------------------------------------------------------------
+  Field    Type       Description
+  -------- ---------- -----------------------------------------------------------
+  seqno    uint8_t    Sequence number of this packet (0-255, wraps around).
+  isAck    uint8_t    1 = ACK packet,  0 = DATA packet.
+  pkt_len  uint16_t   DATA packets : actual payload byte count (1-512).
+                      ACK  packets : receiver's current window capacity (rwnd.cap)
+                                     piggybacked for flow control.
+
+--------------------------------------------------------------------------------
+2.2  KtpPacket  --  complete UDP datagram
+--------------------------------------------------------------------------------
+  Field    Type        Description
+  -------- ----------- ----------------------------------------------------------
+  hdr      KtpHeader   4-byte wire header (see above).
+  data     char[512]   Payload. Populated only for DATA packets; ignored in ACKs.
+
+--------------------------------------------------------------------------------
+2.3  KtpWnd  --  sliding window descriptor
+              Used for both swnd (sender side) and rwnd (receiver side).
+--------------------------------------------------------------------------------
+  Field    Type           Description
+  -------- -------------- ------------------------------------------------------
+  cap      int            Current window capacity (max in-flight messages).
+                          rwnd: equals free slots in the receive buffer.
+                          swnd: mirrors the last piggybacked rwnd value.
+  lft      uint8_t        Left edge: oldest unACKed (swnd) / expected (rwnd) seq.
+  rgt      uint8_t        Right edge (exclusive): next seq beyond the window.
+  seen     int[SEQSPACE]  Per-sequence-number received flag used by rwnd to
+                          detect out-of-order arrivals and discard duplicates.
+                          seen[seq] = 1 once that seq has been stored in rbuf.
+
+--------------------------------------------------------------------------------
+2.4  KtpBuf  --  circular message buffer
+              Used for both sbuf (send buffer) and rbuf (receive buffer).
+--------------------------------------------------------------------------------
+  Field       Type               Description
+  ----------- ------------------ -----------------------------------------------
+  data        char[N][MSG_SIZE]  Raw payload storage (N=10 for both buffers).
+  datalen     int[N]             Byte count of each stored message.
+  in_buf      int                Messages currently in the buffer.
+                                   sbuf: written by k_sendto, not yet sent.
+                                   rbuf: received and stored, not yet read.
+  free_slots  int                Number of empty buffer slots remaining.
+  head        int                Next write index (producer advances this).
+  tail        int                Next read  index (consumer advances this).
+                                 Indices wrap at N using modulo arithmetic.
+
+--------------------------------------------------------------------------------
+2.5  KtpSock  --  per-socket entry  (one of MAX_SOCKS=10 in shared memory)
+--------------------------------------------------------------------------------
+  Field       Type              Description
+  ----------- ----------------- ------------------------------------------------
+  owner_pid   pid_t             PID of user process that called k_socket().
+                                Used by the garbage thread to detect dead owners.
+  state       ktp_state         Lifecycle state (see 2.6 below).
+  udp_fd      int               Underlying UDP socket file descriptor.
+  src         sockaddr_in       Local (source) IP address and port.
+  src_len     socklen_t         sizeof(src).
+  dst         sockaddr_in       Remote (destination) IP address and port.
+  dst_len     socklen_t         sizeof(dst).
+  swnd        KtpWnd            Sender window state.
+  sbuf        KtpBuf            Send buffer: holds app messages waiting to be sent.
+  rwnd        KtpWnd            Receiver window state.
+  rbuf        KtpBuf            Receive buffer: holds data waiting for k_recvfrom.
+  last_tx     timespec          Timestamp of the most recent UDP sendto() call.
+                                S-thread compares this against T for timeout.
+  probe_at    timespec          Timestamp of the most recent probe ACK sent.
+                                R-thread uses this to rate-limit probe ACKs.
+  recv_full   int               1 when local recv buffer is full (rwnd.cap == 0).
+                                Cleared once a probe ACK with rwnd > 0 is sent.
+  peer_full   int               1 when remote receiver sent a zero-window ACK.
+                                S-thread stops sending while this is set.
+  err         int               Last OS errno recorded by the operations thread.
+  tx_count    int               Total UDP sendto() calls (original + retransmits).
+  msg_count   int               Total k_sendto() calls by the application.
+
+--------------------------------------------------------------------------------
+2.6  ktp_state  --  socket lifecycle states
+--------------------------------------------------------------------------------
+  ST_FREE       Slot is unoccupied and available for allocation.
+  ST_ALLOCATED  k_socket() reserved the slot; UDP socket not yet created.
+  ST_CREATED    Operations thread opened the UDP socket successfully.
+  ST_BINDWAIT   k_bind() stored addresses; waiting for the ops-thread to bind.
+  ST_READY      UDP socket bound; R/S threads actively use this socket.
+  ST_CLOSING    k_close() was called; ops-thread will close fd and free slot.
+
+  Transitions:
+    ST_FREE -> ST_ALLOCATED   (k_socket claims slot)
+    ST_ALLOCATED -> ST_CREATED   (O-thread: socket())
+    ST_CREATED -> ST_BINDWAIT    (k_bind stores addresses)
+    ST_BINDWAIT -> ST_READY      (O-thread: bind())
+    ST_READY -> ST_CLOSING       (k_close)
+    ST_CLOSING -> ST_FREE        (O-thread: close())
+
+--------------------------------------------------------------------------------
+2.7  SharedMem  --  shared memory region
+--------------------------------------------------------------------------------
+  A flat array of MAX_SOCKS (10) KtpSock entries.
+  Created by initksocket at startup (all states = ST_FREE).
+  Keyed via ftok("/", '1') so both daemon and library locate it with shmget().
+
+
+================================================================================
+SECTION 3 — FUNCTION DESCRIPTIONS
+================================================================================
+
+--------------------------------------------------------------------------------
+3.1  ksocket.c  --  user-facing library  (compiled into libksocket.a)
+--------------------------------------------------------------------------------
+
+err_loc()
+    Returns a pointer to the process-local k_errno integer, accessed via the
+    macro #define k_errno (*err_loc()). Keeps the KTP error value separate
+    from the OS errno which could be overwritten by internal library calls.
+
+k_perror(prefix)
+    Prints a human-readable description of k_errno to stderr. Handles the
+    four custom KTP codes (ENOSPACE, ENOTBOUND, ENOMESSAGE, EINVALID); falls
+    back to perror() for any other value.
+
+k_socket(domain, type, protocol)
+    Creates a KTP socket:
+      1. Rejects type != SOCK_KTP (k_errno = EINVALID).
+      2. Attaches shared memory; acquires mutex.
+      3. Finds the first ST_FREE slot; marks it ST_ALLOCATED.
+      4. Releases mutex -> ops_request() -> reacquires mutex.
+      5. Verifies slot moved to ST_CREATED (O-thread opened the UDP fd).
+      6. Initialises all window and buffer fields to zero/default values.
+      7. Releases mutex; detaches shared memory.
+    Returns slot index (0-9) as the KTP fd, or -1 (k_errno = ENOSPACE).
+
+k_bind(kfd, dst, dst_len, src, src_len)
+    Binds a KTP socket:
+      1. Validates kfd and checks state == ST_CREATED.
+      2. Copies src/dst addresses into the socket's shared memory entry.
+      3. Sets state = ST_BINDWAIT.
+      4. Releases mutex -> ops_request() -> reacquires mutex.
+      5. Verifies state moved to ST_READY (O-thread called bind()).
+    Returns 0 on success, -1 on failure (k_errno set from s->err).
+
+k_sendto(kfd, buf, len, flags, dst, dst_len)
+    Enqueues one message for transmission:
+      1. Validates kfd and state == ST_READY.
+      2. Verifies dst matches s->dst (k_errno = ENOTBOUND if not).
+      3. Checks sbuf.free_slots > 0 (k_errno = ENOSPACE if full).
+      4. Copies min(len, MSG_SIZE) bytes into sbuf at sbuf.head.
+      5. Advances head; decrements free_slots; increments in_buf, msg_count.
+    The S-thread picks up and transmits the message asynchronously via UDP.
+    Returns bytes copied, or -1 on error.
+
+k_recvfrom(kfd, buf, len, flags, src, src_len)
+    Dequeues the oldest received message:
+      1. Validates kfd and state == ST_READY.
+      2. Returns -1 (k_errno = ENOMESSAGE) if rbuf.in_buf == 0.
+      3. Copies min(len, stored_len) bytes from rbuf at rbuf.tail.
+      4. Advances tail; decrements in_buf; increments free_slots.
+      5. Increments rwnd.cap (freed slot increases the receive window).
+    Returns bytes copied, or -1 on error.
+
+k_close(kfd)
+    Closes a KTP socket gracefully:
+      1. Polls every 5 ms until sbuf.in_buf==0 AND swnd.lft==swnd.rgt
+         (all transmitted data has been ACKed), or CLOSE_WAIT elapses.
+      2. Sets state = ST_CLOSING.
+      3. Releases mutex -> ops_request() -> reacquires mutex.
+      4. Verifies state == ST_FREE (O-thread closed the UDP fd).
+    Returns 0 on success, -1 on failure.
+
+dropMessage(p)
+    Generates a uniform random float in [0,1). Returns 1 (drop) if it is
+    less than p, else 0 (keep). Called in the R-thread after every
+    recvfrom() to simulate an unreliable link. DO NOT remove before submission.
+
+shm_open() / shm_close()  [internal]
+    Attach / detach the shared memory segment using a cached g_sm pointer.
+    Called at the start and end of every public API function.
+
+lock() / unlock()  [internal]
+    P(mtx) / V(mtx). All SharedMem accesses are bracketed by these.
+
+ops_request()  [internal]
+    V(enter_ops) then P(exit_ops). MUST be called with the mutex released
+    to avoid deadlock with the O-thread which also needs to acquire the mutex.
+
+addr_eq(a, b)  [internal]
+    Compares sin_family, sin_port, sin_addr.s_addr of two sockaddr_in structs.
+    Used in k_sendto and k_recvfrom for address validation.
+
+--------------------------------------------------------------------------------
+3.2  initksocket.c  --  KTP daemon process
+--------------------------------------------------------------------------------
+
+init_ipc()
+    Creates three System-V semaphores keyed via ftok("/", '1'/'2'/'3'):
+      mtx (initial=1), enter_ops (initial=0), exit_ops (initial=0).
+    Creates the shared memory segment (sizeof(SharedMem)), maps it, and
+    initialises all socket states to ST_FREE.
+
+cleanup()
+    Detaches shared memory with shmdt() and removes all three semaphores
+    and the shared memory segment via IPC_RMID. Called at daemon startup
+    to clear any stale IPC from a previous crash, and again on clean exit.
+
+sig_handler(sig)
+    Sets the volatile flag running = 0. All four threads check this each
+    loop iteration and exit their while(running) loops cleanly.
+
+elapsed_ge(ref, us)
+    Computes elapsed microseconds since timespec ref using CLOCK_MONOTONIC.
+    Returns 1 if elapsed >= us. Used by the S-thread (timeout detection)
+    and R-thread (probe ACK rate limiting).
+
+send_ack(idx)
+    Builds and immediately transmits an ACK for socket idx via UDP sendto():
+      seqno   = (rwnd.lft - 1 + SEQSPACE) % SEQSPACE  (last in-order seq)
+      isAck   = 1
+      pkt_len = rwnd.cap  (piggybacked window size for sender flow control)
+
+build_data_pkt(sock_idx, seq, buf_idx)
+    Populates the module-level tx_pkt with a DATA packet from sbuf:
+    seqno=seq, isAck=0, pkt_len=sbuf.datalen[buf_idx], data copied from
+    sbuf.data[buf_idx]. Does not transmit; caller must call do_sendto().
+
+do_sendto(idx)
+    Calls UDP sendto() to transmit the pre-built tx_pkt to socket idx's
+    destination. On success: increments tx_count; records last_tx timestamp.
+    On failure: logs a perror message but does not abort.
+
+handle_ack(idx)  [called from R-thread with mutex held]
+    Processes a received ACK (stored in rx_pkt). Three cases:
+      Zero-window ACK (pkt_len == 0):
+          Sets peer_full=1 and swnd.cap=0. S-thread stops sending new packets.
+      Probe ACK (pkt_len > 0 and swnd.cap was 0):
+          Restores swnd.cap = min(pkt_len, SWND_SIZE); clears peer_full.
+          S-thread resumes sending on its next wakeup.
+      Normal ACK (seq within current window):
+          Slides swnd.lft forward by (dist+1) positions; frees the
+          corresponding sbuf slots (advances tail, increments free_slots);
+          updates swnd.cap to the piggybacked rwnd value. If the new cap is
+          smaller than current in-flight count, retracts swnd.rgt and returns
+          excess messages to sbuf.in_buf for retransmission.
+
+handle_data(idx)  [called from R-thread with mutex held]
+    Processes a received DATA packet (stored in rx_pkt). Cases in order:
+      Buffer full (rbuf.free_slots <= 0):
+          Sends zero-window ACK (pkt_len=0); sets recv_full=1; stamps
+          probe_at. Packet discarded without storing.
+      Out-of-window (distance from rwnd.lft >= rwnd.cap):
+          Sends duplicate ACK of last in-order seq; discards packet.
+      Duplicate (rwnd.seen[seq] == 1):
+          Sends duplicate ACK; discards packet.
+      Valid in-window new packet:
+          Stores payload in rbuf at index (rbuf.head + dist) % RBUF_SIZE;
+          marks rwnd.seen[seq]=1. Advances rwnd.lft over any contiguous run
+          of received packets, updating rbuf.head/in_buf/free_slots and
+          rwnd.cap. Sets recv_full=1 if cap reaches 0. Sends ACK with the
+          updated rwnd.cap piggybacked.
+
+thread_R(arg)  [Receiver thread]
+    Loop while running:
+      1. Acquires mutex; builds fd_set of all ST_READY socket fds; releases
+         mutex.
+      2. Calls select() with timeout SEL_TIMEOUT (2.5 seconds).
+      3. On timeout (ret == 0): for each ST_READY socket, if recv_full is
+         set and rwnd.cap > 0 and PROBE_WAIT has elapsed since probe_at,
+         sends a probe ACK to unblock the sender and updates probe_at.
+      4. On readable fd: calls UDP recvfrom(); passes packet through
+         dropMessage(P) to simulate loss (if dropped: log and skip);
+         dispatches to handle_ack() or handle_data().
+
+thread_S(arg)  [Sender / retransmission thread]
+    Sleeps T/2 microseconds via nanosleep() each iteration. Then acquires
+    mutex and for each ST_READY socket:
+      Retransmit phase: if in-flight packets exist (swnd.lft != swnd.rgt)
+        and last_tx is older than T microseconds, retransmits all in-flight
+        packets from sbuf.tail, calling build_data_pkt() + do_sendto().
+      Send-new phase: while peer_full==0 AND sbuf.in_buf>0 AND
+        current in-flight < swnd.cap, dequeues the next sbuf message,
+        builds a DATA packet, transmits it, advances swnd.rgt, decrements
+        sbuf.in_buf, and updates last_tx.
+
+thread_G(arg)  [Garbage collector thread]
+    Sleeps T/2 microseconds via nanosleep(), then acquires mutex and checks
+    every non-free socket. For each, calls kill(owner_pid, 0): if errno is
+    ESRCH (no such process), the owner has exited without calling k_close().
+    In that case: closes the UDP fd; sets state=ST_FREE. This reclaims
+    shared memory slots from crashed or force-killed user programs.
+
+thread_O(arg)  [Operations thread]
+    Blocks on P(enter_ops). When woken by the user library:
+      Acquires mutex; scans for the first socket in a pending state:
+        ST_ALLOCATED -> socket(AF_INET, SOCK_DGRAM, 0) -> ST_CREATED
+        ST_BINDWAIT  -> bind(udp_fd, &src, src_len)    -> ST_READY
+        ST_CLOSING   -> close(udp_fd); udp_fd=-1        -> ST_FREE
+      On OS call failure: records errno in s->err; leaves state unchanged
+      so the calling library function can detect and return the error.
+      Releases mutex; signals V(exit_ops) to unblock the library.
+
+
+================================================================================
+SECTION 4 — SYNCHRONISATION DESIGN
+================================================================================
+
+Three System-V semaphores manage concurrency between the four daemon threads
+and any number of user processes calling the library simultaneously.
+
+  Semaphore    Initial   Purpose
+  ------------ --------- -------------------------------------------------------
+  mtx          1         Binary mutex. Every read or write of any SharedMem
+                         field in both the library and the daemon must be
+                         bracketed by P(mtx) ... V(mtx). Prevents races between
+                         threads R, S, G, O and concurrent user processes.
+
+  enter_ops    0         Rendezvous: library -> O-thread. Called V(enter_ops)
+                         (with mtx released) to request a lifecycle operation.
+
+  exit_ops     0         Rendezvous: O-thread -> library. O-thread calls
+                         V(exit_ops) after completing the state transition;
+                         the library is blocking on P(exit_ops).
+
+Critical rule -- deadlock prevention:
+    ops_request() is ALWAYS called with mtx RELEASED. The pattern is:
+        unlock()  ->  V(enter_ops) + P(exit_ops)  ->  lock()
+    If ops_request() were called while holding mtx, the O-thread would block
+    forever trying to P(mtx) to do its work -- a classic deadlock.
+
+
+================================================================================
+SECTION 5 — HOW TO BUILD AND RUN
+================================================================================
+
+Step 1 -- Build everything:
+
+    make all
+
+    Produces:
+      libksocket.a    static library (k_socket, k_bind, k_sendto,
+                                     k_recvfrom, k_close, dropMessage)
+      initk           KTP daemon -- must be started before user programs
+      user1           sender application
+      user2           receiver application
+
+Step 2 -- Start the daemon (Terminal 1):
+
+    ./initk
+
+    Expected output:
+      [init] IPC resources removed.
+      [init] Shared memory (id=XXXXX) and semaphores ready.
+      [init] All threads started. P=0.05 T=5000000us
+      [init] Press Ctrl+C to stop.
+
+    Keep this terminal open. Stop with Ctrl+C when done.
+
+Step 3 -- Start the receiver FIRST (Terminal 2):
+
+    ./user2 output.txt
+    (or: ./user2 output.txt 127.0.0.1 5001 127.0.0.1 5000)
+
+    output.txt is created automatically -- do not create it manually.
+
+Step 4 -- Start the sender (Terminal 3):
+
+    ./user1 input.txt
+    (or: ./user1 input.txt 127.0.0.1 5000 127.0.0.1 5001)
+
+Step 5 -- Verify the transfer:
+
+    diff input.txt output.txt   # no output means transfer is correct
+
+Step 6 -- Stop the daemon:
+
+    Ctrl+C in Terminal 1. All threads print exit messages; IPC is freed.
+
+----------------------------------------------------------------------
+Multiple simultaneous socket pairs (4 sockets, for bonus marks):
+
+    Terminal 2:  ./user2 out_a.txt 127.0.0.1 5001 127.0.0.1 5000
+    Terminal 3:  ./user1 input.txt 127.0.0.1 5000 127.0.0.1 5001
+    Terminal 4:  ./user2 out_b.txt 127.0.0.1 8081 127.0.0.1 8080
+    Terminal 5:  ./user1 input.txt 127.0.0.1 8080 127.0.0.1 8081
+
+----------------------------------------------------------------------
+Clean up build artefacts:
+
+    make clean       # removes .o files, binaries, output/received files
+    make deepclean   # also removes libksocket.a
+
+----------------------------------------------------------------------
+Remove stale IPC after a crash (if ./initk fails to start):
+
+    ipcs -m | awk '/0x/{print $2}' | xargs -I{} ipcrm -m {}
+    ipcs -s | awk '/0x/{print $2}' | xargs -I{} ipcrm -s {}
+    Then run ./initk again.
+
+================================================================================
